@@ -9,14 +9,14 @@
  * edit/create forms render a SubitemsEditor per relation and save the whole graph
  * in one request via the backend's nested-write API.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Database, Plus, X, Trash2, Pencil, AlertTriangle, Save, ChevronLeft, Maximize2, ArrowUpDown,
+  Database, Plus, X, Trash2, Pencil, AlertTriangle, Save, ChevronLeft, ChevronRight, Maximize2, ArrowUpDown, Search,
 } from "lucide-react";
 import { get, post, patch, del } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
@@ -405,6 +405,8 @@ function DeleteConfirm({
 
 // ── Content page (list) ───────────────────────────────────────────────────────
 
+const ITEMS_PER_PAGE = 25;
+
 type PanelState = { open: false } | { open: true; mode: PanelMode };
 type DeleteState = { open: false } | { open: true; itemId: string };
 
@@ -422,11 +424,37 @@ export default function ContentPage() {
     enabled: !!collectionName,
   });
 
+  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+
+  // Reset paging + search when switching collections.
+  useEffect(() => {
+    setPage(1);
+    setSearchInput("");
+    setSearch("");
+  }, [collectionName]);
+
+  // Debounce the search box; a new term resets to the first page.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setSearch(searchInput.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(id);
+  }, [searchInput]);
+
   const { data: items, isLoading: itemsLoading } = useQuery({
-    queryKey: ["items", collectionName],
+    queryKey: ["items", collectionName, page, search],
     queryFn: () =>
-      get<PaginatedResponse<Record<string, unknown>>>(`/items/${collectionName}`),
+      get<PaginatedResponse<Record<string, unknown>>>(`/items/${collectionName}`, {
+        page,
+        limit: ITEMS_PER_PAGE,
+        ...(search ? { search } : {}),
+      }),
     enabled: !!collectionName,
+    // Keep the current rows visible while the next page/search loads (no flash).
+    placeholderData: (prev) => prev,
   });
 
   const [panel, setPanel] = useState<PanelState>({ open: false });
@@ -455,7 +483,15 @@ export default function ContentPage() {
 
   const rows = items?.data ?? [];
   const total = items?.total ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
+  const rangeFrom = total === 0 ? 0 : (page - 1) * ITEMS_PER_PAGE + 1;
+  const rangeTo = Math.min(page * ITEMS_PER_PAGE, total);
   const iconColor = schema?.color ?? "#6366f1";
+
+  // If the current page falls past the end (e.g. after deletions), step back.
+  useEffect(() => {
+    if (page > pageCount) setPage(pageCount);
+  }, [page, pageCount]);
 
   function invalidate() {
     queryClient.invalidateQueries({ queryKey: ["items", collectionName] });
@@ -495,6 +531,31 @@ export default function ContentPage() {
         </Button>
       </div>
 
+      {/* Search */}
+      <div className="relative max-w-sm">
+        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          placeholder={t("content.searchItems")}
+          className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-9 text-sm text-slate-700
+                     placeholder:text-slate-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100
+                     dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:placeholder:text-slate-500
+                     dark:focus:border-brand-500/60 dark:focus:ring-brand-500/20"
+        />
+        {searchInput && (
+          <button
+            type="button"
+            onClick={() => setSearchInput("")}
+            aria-label={t("common.close")}
+            className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-white/10"
+          >
+            <X size={13} />
+          </button>
+        )}
+      </div>
+
       {/* Table */}
       <Card className="overflow-hidden p-0">
         {isLoading ? (
@@ -531,18 +592,24 @@ export default function ContentPage() {
                       colSpan={userFields.length + 2}
                       className="py-14 text-center text-slate-400"
                     >
-                      {t("content.noItems")} —{" "}
-                      <button
-                        className="text-brand-600 dark:text-brand-300 hover:underline"
-                        onClick={() =>
-                          navigate({
-                            to: "/content/$collection/create",
-                            params: { collection: collectionName },
-                          })
-                        }
-                      >
-                        {t("content.createFirstOne")}
-                      </button>
+                      {search ? (
+                        t("content.noSearchResults")
+                      ) : (
+                        <>
+                          {t("content.noItems")} —{" "}
+                          <button
+                            className="text-brand-600 dark:text-brand-300 hover:underline"
+                            onClick={() =>
+                              navigate({
+                                to: "/content/$collection/create",
+                                params: { collection: collectionName },
+                              })
+                            }
+                          >
+                            {t("content.createFirstOne")}
+                          </button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 ) : (
@@ -604,6 +671,38 @@ export default function ContentPage() {
           </div>
         )}
       </Card>
+
+      {/* Pagination */}
+      {total > ITEMS_PER_PAGE && (
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <p className="text-slate-400">
+            {t("content.showingRange", { from: rangeFrom, to: rangeTo, total })}
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page <= 1}
+              className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft size={14} />
+              {t("content.previous")}
+            </button>
+            <span className="px-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+              {t("content.pageOf", { page, pages: pageCount })}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+              disabled={page >= pageCount}
+              className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {t("content.next")}
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Item edit panel */}
       <AnimatePresence>

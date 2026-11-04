@@ -116,6 +116,18 @@ func (r *itemRepository) List(ctx context.Context, tenantID uuid.UUID, collectio
 		args = append(args, filter.Lang)
 		i++
 	}
+	// Free-text search: case-insensitive substring across the given text columns.
+	// Cast to ::text so it is safe on any column type. One bind param shared by
+	// all OR branches. Field names are validated via safeIdent.
+	if filter.Search != "" && len(filter.SearchFields) > 0 {
+		ors := make([]string, 0, len(filter.SearchFields))
+		for _, f := range filter.SearchFields {
+			ors = append(ors, fmt.Sprintf("%s::text ILIKE $%d", safeIdent(f), i))
+		}
+		conds = append(conds, "("+strings.Join(ors, " OR ")+")")
+		args = append(args, "%"+filter.Search+"%")
+		i++
+	}
 	where := ""
 	if len(conds) > 0 {
 		where = " WHERE " + strings.Join(conds, " AND ")

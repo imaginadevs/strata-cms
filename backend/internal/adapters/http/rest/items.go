@@ -101,6 +101,12 @@ func (h *itemHandler) list(w http.ResponseWriter, r *http.Request) {
 	}
 	filter.Sort = sort
 
+	// Free-text search across the collection's text-like fields.
+	if q := strings.TrimSpace(r.URL.Query().Get("search")); q != "" {
+		filter.Search = q
+		filter.SearchFields = h.searchableFields(r.Context(), tenantID, coll)
+	}
+
 	items, total, err := h.repos.Item.List(r.Context(), tenantID, coll, filter)
 	if err != nil {
 		h.log.Errorw("items list failed", "err", err, "collection", coll)
@@ -692,6 +698,26 @@ func (h *itemHandler) validateWriteGraph(ctx context.Context, tenantID uuid.UUID
 		}
 	}
 	return nil
+}
+
+// searchableFields returns the names of a collection's text-like fields (string,
+// text, rich_text) — the columns the free-text search runs ILIKE against. Returns
+// nil if the collection can't be introspected (search then matches nothing).
+func (h *itemHandler) searchableFields(ctx context.Context, tenantID uuid.UUID, coll string) []string {
+	c, err := h.repos.Collection.GetByName(ctx, tenantID, coll)
+	if err != nil || c == nil {
+		return nil
+	}
+	var out []string
+	for _, f := range c.AllFields() {
+		switch f.Type {
+		case collectiondomain.FieldTypeString,
+			collectiondomain.FieldTypeText,
+			collectiondomain.FieldTypeRichText:
+			out = append(out, f.Name)
+		}
+	}
+	return out
 }
 
 // extractChildren pulls nested O2M child arrays out of the write payload, based on

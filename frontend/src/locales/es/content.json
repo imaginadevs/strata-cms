@@ -72,6 +72,12 @@
     "deleteGroup": "Eliminar grupo",
     "noCollectionsManage": "Sin colecciones — mueve algunas aquí desde la sección Sin agrupar.",
     "noCollections": "Sin colecciones.",
-    "noUngrouped": "No hay colecciones sin agrupar."
+    "noUngrouped": "No hay colecciones sin agrupar.",
+    "showingRange": "Mostrando {{from}}–{{to}} de {{total}}",
+    "pageOf": "Página {{page}} de {{pages}}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "searchItems": "Buscar…",
+    "noSearchResults": "Ningún elemento coincide con tu búsqueda."
   }
 }

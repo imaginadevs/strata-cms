@@ -200,8 +200,13 @@ type QueryFilter struct {
 	Fields []string
 	Limit  int
 	Page   int
-	Search string
-	Lang   string // active language for i18n fields
+	// Search is a free-text term matched (case-insensitive, substring) against
+	// SearchFields. SearchFields are the column names to search — resolved from
+	// the collection's text-like fields by the caller. Both must be set for
+	// search to apply.
+	Search       string
+	SearchFields []string
+	Lang         string // active language for i18n fields
 }
 
 type SortField struct {

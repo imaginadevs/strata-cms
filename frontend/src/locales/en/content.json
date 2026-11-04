@@ -72,6 +72,12 @@
     "deleteGroup": "Delete group",
     "noCollectionsManage": "No collections — move some here from the Ungrouped section.",
     "noCollections": "No collections.",
-    "noUngrouped": "No ungrouped collections."
+    "noUngrouped": "No ungrouped collections.",
+    "showingRange": "Showing {{from}}–{{to}} of {{total}}",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "previous": "Previous",
+    "next": "Next",
+    "searchItems": "Search…",
+    "noSearchResults": "No items match your search."
   }
 }
