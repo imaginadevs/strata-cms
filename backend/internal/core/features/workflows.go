@@ -34,6 +34,26 @@ func WorkflowsForFeature(f FeatureID) []WorkflowSpec {
 				},
 			},
 		}
+	case FeatureAppointments:
+		return []WorkflowSpec{
+			{
+				Name:        "Notify on new appointment",
+				TriggerType: wfdomain.TriggerEntityCreated,
+				TriggerCfg:  map[string]any{"collection": "appointments_appointments"},
+				Actions: []wfdomain.Action{
+					{
+						Type:   wfdomain.ActionSendTemplateEmail,
+						Config: map[string]any{"template_key": EmailKeyAppointmentCreated, "to": "admins"},
+					},
+					{
+						// The action resolves {{item.field}} recipients, so the
+						// confirmation goes to the appointment's own client email.
+						Type:   wfdomain.ActionSendTemplateEmail,
+						Config: map[string]any{"template_key": EmailKeyAppointmentConfirmation, "to": "{{item.customer_email}}"},
+					},
+				},
+			},
+		}
 	default:
 		return nil
 	}

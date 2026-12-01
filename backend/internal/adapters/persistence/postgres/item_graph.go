@@ -172,6 +172,11 @@ func updateRow(ctx context.Context, q querier, tenantID uuid.UUID, collectionNam
 	delete(data, "tenant_id")
 	delete(data, "created_at")
 	delete(data, "created_by")
+	// Stripped so the NOW() stamp below is the only updated_at in the SET; the
+	// panel echoes each child's updated_at when saving O2M relations, which would
+	// otherwise put the column in twice and fail the UPDATE.
+	delete(data, "updated_at")
+	delete(data, "updated_by")
 
 	sets := make([]string, 0, len(data)+1)
 	values := make([]any, 0, len(data)+2)

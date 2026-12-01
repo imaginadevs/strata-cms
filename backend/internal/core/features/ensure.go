@@ -93,6 +93,11 @@ func InstallPlugin(
 			return res, fmt.Errorf("plugin %q: seed rbac: %w", plugin, err)
 		}
 	}
+	if plugin == FeatureAppointments && roleRepo != nil && permRepo != nil {
+		if err := SeedAppointmentsRBAC(ctx, tenantID, roleRepo, permRepo, collRepo); err != nil {
+			return res, fmt.Errorf("plugin %q: seed rbac: %w", plugin, err)
+		}
+	}
 	return res, nil
 }
 

@@ -17,10 +17,11 @@ import (
 type FeatureID string
 
 const (
-	FeatureWebsite   FeatureID = "website"
-	FeatureBlog      FeatureID = "blog"
-	FeatureEcommerce FeatureID = "ecommerce"
-	FeatureCMMS      FeatureID = "cmms"
+	FeatureWebsite      FeatureID = "website"
+	FeatureBlog         FeatureID = "blog"
+	FeatureEcommerce    FeatureID = "ecommerce"
+	FeatureCMMS         FeatureID = "cmms"
+	FeatureAppointments FeatureID = "appointments"
 )
 
 // Manifest describes a plugin in the product catalog.
@@ -38,6 +39,7 @@ func Catalog() []Manifest {
 		{ID: FeatureBlog, Name: "Blog", Description: "Posts and post categories", Prefix: "blog"},
 		{ID: FeatureEcommerce, Name: "Ecommerce", Description: "Products, inventory, customers, orders, and calculators", Prefix: "ecommerce"},
 		{ID: FeatureCMMS, Name: "CMMS", Description: "Assets, inspection forms, tasks, and field submissions", Prefix: "cmms"},
+		{ID: FeatureAppointments, Name: "Appointments", Description: "Online booking for salons & clinics: services, staff, availability, holidays, clients, appointments, and payments", Prefix: "appointments"},
 	}
 }
 
@@ -77,6 +79,14 @@ var ReservedNames = map[string]FeatureID{
 	"cmms_operators":               FeatureCMMS,
 	"cmms_tasks":                   FeatureCMMS,
 	"cmms_submissions":             FeatureCMMS,
+	"appointments_services":        FeatureAppointments,
+	"appointments_staff":           FeatureAppointments,
+	"appointments_staff_services":  FeatureAppointments,
+	"appointments_schedules":       FeatureAppointments,
+	"appointments_holidays":        FeatureAppointments,
+	"appointments_customers":       FeatureAppointments,
+	"appointments_appointments":    FeatureAppointments,
+	"appointments_payments":        FeatureAppointments,
 	// Legacy unprefixed names (blocked from create; migrate on ensure).
 	"pages":            FeatureWebsite,
 	"blocks":           FeatureWebsite,
@@ -219,6 +229,8 @@ func CollectionsForFeature(f FeatureID) []Blueprint {
 		return ecommerceCollections()
 	case FeatureCMMS:
 		return cmmsCollections()
+	case FeatureAppointments:
+		return appointmentsCollections()
 	default:
 		return nil
 	}
@@ -245,6 +257,8 @@ func RelationsForFeature(f FeatureID) []RelationSpec {
 		return ecommerceRelations()
 	case FeatureCMMS:
 		return cmmsRelations()
+	case FeatureAppointments:
+		return appointmentsRelations()
 	default:
 		return nil
 	}

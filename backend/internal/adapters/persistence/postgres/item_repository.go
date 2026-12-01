@@ -184,6 +184,11 @@ func (r *itemRepository) Update(ctx context.Context, tenantID uuid.UUID, collect
 	delete(data, "tenant_id")
 	delete(data, "created_at")
 	delete(data, "created_by")
+	// updated_at is always stamped with NOW() below; updated_by is server-managed.
+	// Strip any client-sent values so the column can't appear twice in the SET
+	// (the panel echoes a row's updated_at when saving O2M children).
+	delete(data, "updated_at")
+	delete(data, "updated_by")
 
 	sets := make([]string, 0, len(data))
 	values := make([]any, 0, len(data)+2)
