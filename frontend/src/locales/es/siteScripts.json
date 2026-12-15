@@ -1,0 +1,22 @@
+{
+  "siteScripts": {
+    "title": "Scripts de seguimiento",
+    "subtitle": "Agrega el código de Google Analytics, Google Tag Manager, Google Ads, Meta Pixel u otras herramientas de analítica. Se carga en todas las páginas del sitio web sin tocar el código fuente.",
+    "trustWarning": "Pega solo código que te haya dado el proveedor (Google, Meta, etc.) o tu agencia. Este código se ejecuta en todas las páginas del sitio y un error puede afectar cómo se ve o funciona.",
+    "headTitle": "Código en <head>",
+    "headWhere": "Se inserta al final de la etiqueta <head> de todas las páginas.",
+    "headExamples": "Aquí van: Google Analytics 4 (gtag.js), el primer fragmento de Google Tag Manager, la etiqueta de Google Ads, Meta Pixel, Hotjar, Microsoft Clarity y las metaetiquetas de verificación (Search Console, Meta).",
+    "bodyTitle": "Código en <body>",
+    "bodyWhere": "Se inserta justo después de abrir la etiqueta <body> de todas las páginas.",
+    "bodyExamples": "Aquí va el segundo fragmento de Google Tag Manager (<noscript>) y cualquier código que el proveedor indique poner «inmediatamente después de <body>».",
+    "publishNote": "Los cambios se ven en el sitio en máximo un minuto. Para quitar un script, borra su código y guarda.",
+    "save": "Guardar scripts",
+    "saveFailed": "No se pudieron guardar los scripts. Intenta de nuevo.",
+    "forbidden": "Tu rol no tiene permiso para editar los scripts. Pídeselo a un administrador.",
+    "updatedAt": "Última actualización: {{date}}",
+    "warnNoTag": "Parece que pegaste solo un ID. Pega el fragmento completo que te da el proveedor (empieza con <script> o <!--).",
+    "warnUnbalanced": "Hay un <script> sin cerrar (o un </script> de más). Revisa que copiaste el fragmento completo.",
+    "warnDocumentTags": "El código incluye etiquetas <html>, <head> o <body>. Pega solo lo que va dentro de ellas.",
+    "warnTooLarge": "El código supera 64 KB, el máximo permitido."
+  }
+}

@@ -18,6 +18,7 @@ import {
   Folder,
   LayoutGrid,
   SlidersHorizontal,
+  Code2,
   Shield,
   Workflow,
   Building2,
@@ -31,7 +32,7 @@ import { get } from "@/lib/api";
 import type { Collection, CollectionGroup, PaginatedResponse } from "@/types";
 
 // ── Routes that belong to the "settings" section ─────────────────────────────
-const SETTINGS_ROOTS = ["/collections", "/users", "/tenants", "/roles", "/api-tokens", "/audit", "/settings"];
+const SETTINGS_ROOTS = ["/collections", "/users", "/tenants", "/roles", "/api-tokens", "/audit", "/settings", "/site-scripts"];
 
 function isInSettings(pathname: string) {
   return SETTINGS_ROOTS.some(
@@ -331,6 +332,7 @@ const SETTINGS_NAV = [
   { to: "/api-tokens",   labelKey: "shell.apiTokens",    icon: KeyRound },
   { to: "/audit",        labelKey: "shell.auditLogs",    icon: ScrollText },
   { to: "/settings",     labelKey: "shell.configuration", icon: SlidersHorizontal },
+  { to: "/site-scripts", labelKey: "shell.siteScripts",  icon: Code2 },
 ] as const;
 
 function SettingsNav() {

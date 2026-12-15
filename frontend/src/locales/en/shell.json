@@ -15,6 +15,7 @@
     "roles": "Roles",
     "apiTokens": "API Tokens",
     "auditLogs": "Audit Logs",
+    "siteScripts": "Analytics scripts",
     "configuration": "Configuration",
     "tenants": "Tenants",
     "settings": "Settings",

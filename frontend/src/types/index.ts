@@ -58,6 +58,15 @@ export interface TenantSettings {
   storage?: TenantStorageSettings;
   /** ISO 639-1 codes of languages enabled for this tenant. Empty defaults to ["en"]. */
   languages?: string[];
+  /** Read-only here: edited through PUT /site-scripts. */
+  site_scripts?: SiteScripts;
+}
+
+/** Tracking/analytics snippets the website prints in <head> and after <body>. */
+export interface SiteScripts {
+  head: string;
+  body: string;
+  updated_at?: string | null;
 }
 
 /** GET /settings response shape (adds env-storage info + secret presence). */

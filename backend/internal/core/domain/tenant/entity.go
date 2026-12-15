@@ -114,6 +114,17 @@ func (s StorageSettings) UseOwn() bool {
 	return !s.Inherit && s.Configured()
 }
 
+// SiteScripts are tracking/analytics snippets (Google Analytics, Tag Manager,
+// Ads, Meta Pixel…) the tenant's website injects verbatim: Head at the end of
+// <head>, Body right after the opening <body> tag. They are public by nature
+// (they end up in every page's HTML) and are edited only through
+// PUT /api/site-scripts, never through PATCH /api/settings.
+type SiteScripts struct {
+	Head      string     `json:"head"`
+	Body      string     `json:"body"`
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
 // Settings holds tenant-scoped configuration stored as JSONB.
 type Settings struct {
 	AllowRegistration bool              `json:"allow_registration"`
@@ -124,6 +135,7 @@ type Settings struct {
 	Plugins           Plugins           `json:"plugins"`
 	Ecommerce         EcommerceSettings `json:"ecommerce"`
 	Storage           StorageSettings   `json:"storage"`
+	SiteScripts       SiteScripts       `json:"site_scripts"`
 	// Languages is the list of ISO 639-1 language codes enabled for this tenant.
 	// The first entry is treated as the default.  An empty slice defaults to ["en"].
 	Languages []string `json:"languages,omitempty"`
