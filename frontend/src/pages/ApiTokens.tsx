@@ -25,6 +25,7 @@ const VIRTUAL_RESOURCES = [
   { value: "cms_settings", labelKey: "apiTokens.resSettings" },
   { value: "cms_audit", labelKey: "apiTokens.resAudit" },
   { value: "cms_workflows", labelKey: "apiTokens.resWorkflows" },
+  { value: "cms_site_scripts", labelKey: "apiTokens.resSiteScripts" },
 ];
 
 function fmtDate(s?: string | null) {

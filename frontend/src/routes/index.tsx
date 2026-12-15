@@ -28,6 +28,7 @@ const ContentEditPage = lazy(() =>
   import("@/pages/Content").then((m) => ({ default: m.ContentEditPage }))
 );
 const UsersPage       = lazy(() => import("@/pages/Users"));
+const SiteScriptsPage = lazy(() => import("@/pages/SiteScripts"));
 const TenantsPage     = lazy(() => import("@/pages/Tenants"));
 const RolesPage       = lazy(() => import("@/pages/Roles"));
 const ApiTokensPage   = lazy(() => import("@/pages/ApiTokens"));
@@ -195,6 +196,12 @@ const settingsRoute = createRoute({
   component: () => <SettingsPage />,
 });
 
+const siteScriptsRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: "/site-scripts",
+  component: () => <SiteScriptsPage />,
+});
+
 const auditRoute = createRoute({
   getParentRoute: () => protectedRoute,
   path: "/audit",
@@ -229,6 +236,7 @@ const routeTree = rootRoute.addChildren([
     apiTokensRoute,
     profileRoute,
     settingsRoute,
+    siteScriptsRoute,
     auditRoute,
   ]),
   notFoundRoute,

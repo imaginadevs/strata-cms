@@ -148,6 +148,9 @@ func (h *settingsHandler) update(w http.ResponseWriter, r *http.Request) {
 		} else {
 			incoming.Storage.SecretKey = h.enc.Encrypt(incoming.Storage.SecretKey)
 		}
+		// Site scripts have their own endpoint and permission (cms_site_scripts):
+		// a settings save from any card must never overwrite or clear them.
+		incoming.SiteScripts = prev.SiteScripts
 		t.Settings = incoming
 	}
 

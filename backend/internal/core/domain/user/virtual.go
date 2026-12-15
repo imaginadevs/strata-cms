@@ -9,6 +9,10 @@ const (
 	VirtualSchema   = "cms_schema"   // Collections / fields / sections / relations / indexes
 	VirtualAudit     = "cms_audit"     // Audit logs
 	VirtualWorkflows = "cms_workflows" // Workflow definitions & runs
+	// VirtualSiteScripts gates the tracking/analytics snippets (GA, GTM, Ads…)
+	// a tenant injects into its website's <head> and <body>. Kept apart from
+	// cms_settings so a client role can manage them without tenant config.
+	VirtualSiteScripts = "cms_site_scripts"
 )
 
 // ActionAll grants every action on a collection when stored as permissions.action.
@@ -37,13 +41,14 @@ func VirtualCatalog() []VirtualCollection {
 		{Name: VirtualSchema, DisplayName: "Collection Configuration", Description: "Collections, fields, sections, relations, indexes", Actions: actions},
 		{Name: VirtualAudit, DisplayName: "Audit Logs", Description: "View audit history", Actions: actions},
 		{Name: VirtualWorkflows, DisplayName: "Workflows", Description: "Automations, triggers, and run history", Actions: actions},
+		{Name: VirtualSiteScripts, DisplayName: "Tracking Scripts", Description: "Analytics and tracking code injected into the website <head> and <body>", Actions: actions},
 	}
 }
 
 // IsVirtualCollection reports whether name is a reserved virtual permission key.
 func IsVirtualCollection(name string) bool {
 	switch name {
-	case VirtualUsers, VirtualRoles, VirtualSettings, VirtualSchema, VirtualAudit, VirtualWorkflows:
+	case VirtualUsers, VirtualRoles, VirtualSettings, VirtualSchema, VirtualAudit, VirtualWorkflows, VirtualSiteScripts:
 		return true
 	default:
 		return false

@@ -1,0 +1,22 @@
+{
+  "siteScripts": {
+    "title": "Tracking scripts",
+    "subtitle": "Add the code for Google Analytics, Google Tag Manager, Google Ads, Meta Pixel or other analytics tools. It loads on every page of the website without touching the source code.",
+    "trustWarning": "Only paste code given to you by the provider (Google, Meta, etc.) or your agency. It runs on every page of the site, and a mistake can affect how it looks or works.",
+    "headTitle": "Code in <head>",
+    "headWhere": "Inserted at the end of the <head> tag on every page.",
+    "headExamples": "Put here: Google Analytics 4 (gtag.js), the first Google Tag Manager snippet, the Google Ads tag, Meta Pixel, Hotjar, Microsoft Clarity and verification meta tags (Search Console, Meta).",
+    "bodyTitle": "Code in <body>",
+    "bodyWhere": "Inserted right after the opening <body> tag on every page.",
+    "bodyExamples": "Put here the second Google Tag Manager snippet (<noscript>) and any code the provider says goes “immediately after <body>”.",
+    "publishNote": "Changes show on the site within a minute. To remove a script, delete its code and save.",
+    "save": "Save scripts",
+    "saveFailed": "The scripts could not be saved. Try again.",
+    "forbidden": "Your role is not allowed to edit the scripts. Ask an administrator.",
+    "updatedAt": "Last updated: {{date}}",
+    "warnNoTag": "It looks like you pasted only an ID. Paste the full snippet from the provider (it starts with <script> or <!--).",
+    "warnUnbalanced": "There is an unclosed <script> (or an extra </script>). Check you copied the whole snippet.",
+    "warnDocumentTags": "The code includes <html>, <head> or <body> tags. Paste only what goes inside them.",
+    "warnTooLarge": "The code is over 64 KB, the maximum allowed."
+  }
+}
